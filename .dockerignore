@@ -1,0 +1,7 @@
+.idea
+target
+*.md
+.git
+.mvn
+.tasks
+.veai
