@@ -68,10 +68,10 @@ Exposes 26 tools that let AI assistants (Claude, Cursor, etc.) read and write Ji
 
 The server reads connection settings from environment variables:
 
-| Variable     | Required | Description                                                                                                                                                |
-|--------------|----------|------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `JIRA_URL`   | Yes      | Base URL of your Jira instance, e.g. `https://jira.example.com`                                                                                            |
-| `JIRA_TOKEN` | Yes      | Basic auth token — the raw value sent as `Authorization: Basic <token>`. For Jira Server, generate a Personal Access Token (PAT) in your profile settings. |
+| Variable     | Required | Description                                                                                                                        |
+|--------------|----------|------------------------------------------------------------------------------------------------------------------------------------|
+| `JIRA_URL`   | Yes      | Base URL of your Jira instance, e.g. `https://jira.example.com`                                                                    |
+| `JIRA_TOKEN` | Yes      | Basic auth token — the raw value sent as `Authorization: Basic <token>`. Where `<token>` is `base64(<jira_login>:<jira_password>)` |
 
 > **Note:** The token is used **as-is** without additional base64 encoding. For Jira Server/Data Center PAT, just paste
 > the token value directly.
