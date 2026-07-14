@@ -109,7 +109,8 @@ public class JiraClient {
             return List.of();
         }
         try {
-            return objectMapper.readValue(json, new TypeReference<List<Map<String, Object>>>() {});
+            return objectMapper.readValue(json, new TypeReference<List<Map<String, Object>>>() {
+            });
         } catch (Exception e) {
             log.warn("Failed to parse JSON response as list: {}", e.getMessage());
             return List.of();
@@ -122,7 +123,8 @@ public class JiraClient {
             return Map.of();
         }
         try {
-            return objectMapper.readValue(json, new TypeReference<Map<String, Object>>() {});
+            return objectMapper.readValue(json, new TypeReference<Map<String, Object>>() {
+            });
         } catch (Exception e) {
             log.warn("Failed to parse JSON response as map: {}", e.getMessage());
             return Map.of("raw", json);

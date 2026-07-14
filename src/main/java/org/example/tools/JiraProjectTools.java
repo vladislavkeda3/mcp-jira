@@ -16,6 +16,7 @@ public class JiraProjectTools {
 
     private static final Logger log = LoggerFactory.getLogger(JiraProjectTools.class);
     private final JiraClient jiraClient;
+
     public JiraProjectTools(JiraClient jiraClient) {
         this.jiraClient = jiraClient;
     }

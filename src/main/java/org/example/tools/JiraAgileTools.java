@@ -1,6 +1,5 @@
 package org.example.tools;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import org.example.client.JiraClient;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -81,8 +80,8 @@ public class JiraAgileTools {
             StringBuilder sb = new StringBuilder("Boards (" + values.size() + "):\n");
             for (Map<String, Object> board : values) {
                 sb.append("  ID: ").append(board.get("id"))
-                  .append(", Name: ").append(board.get("name"))
-                  .append(", Type: ").append(board.get("type")).append("\n");
+                        .append(", Name: ").append(board.get("name"))
+                        .append(", Type: ").append(board.get("type")).append("\n");
             }
             return sb.toString();
         } catch (Exception e) {
@@ -97,8 +96,8 @@ public class JiraAgileTools {
             StringBuilder sb = new StringBuilder("Sprints (" + values.size() + "):\n");
             for (Map<String, Object> sprint : values) {
                 sb.append("  ID: ").append(sprint.get("id"))
-                  .append(", Name: ").append(sprint.get("name"))
-                  .append(", State: ").append(sprint.get("state")).append("\n");
+                        .append(", Name: ").append(sprint.get("name"))
+                        .append(", State: ").append(sprint.get("state")).append("\n");
             }
             return sb.toString();
         } catch (Exception e) {

@@ -1,9 +1,9 @@
 package org.example;
 
+import org.example.config.JiraProperties;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
-import org.example.config.JiraProperties;
 
 @SpringBootApplication
 @EnableConfigurationProperties(JiraProperties.class)
