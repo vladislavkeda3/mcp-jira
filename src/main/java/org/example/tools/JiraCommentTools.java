@@ -1,6 +1,5 @@
 package org.example.tools;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import org.example.client.JiraClient;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -105,8 +104,8 @@ public class JiraCommentTools {
                 for (Object lt : list) {
                     if (lt instanceof Map<?, ?> m) {
                         sb.append("  Name: ").append(m.get("name"))
-                          .append(", Inward: ").append(m.get("inward"))
-                          .append(", Outward: ").append(m.get("outward")).append("\n");
+                                .append(", Inward: ").append(m.get("inward"))
+                                .append(", Outward: ").append(m.get("outward")).append("\n");
                     }
                 }
                 return sb.toString();
@@ -132,6 +131,41 @@ public class JiraCommentTools {
             return "Created link '" + linkType + "' between " + inwardIssueKey + " and " + outwardIssueKey;
         } catch (Exception e) {
             log.error("Failed to create issue link", e);
+            return "Error: " + e.getMessage();
+        }
+    }
+
+    @Tool(name = "jira_get_issue_links", description = "Get all issue links for a Jira issue, showing link direction, type, linked issue key, summary and status.")
+    @SuppressWarnings("unchecked")
+    public String jiraGetIssueLinks(String issueKey) {
+        try {
+            Map<String, Object> result = jiraClient.get("/rest/api/2/issue/" + issueKey, Map.of("fields", "issuelinks"));
+            Map<String, Object> fields = (Map<String, Object>) result.getOrDefault("fields", Map.of());
+            List<Map<String, Object>> links = (List<Map<String, Object>>) fields.getOrDefault("issuelinks", List.of());
+            if (links.isEmpty()) {
+                return "No issue links for " + issueKey;
+            }
+            StringBuilder sb = new StringBuilder("Issue links for " + issueKey + " (" + links.size() + "):\n");
+            for (Map<String, Object> link : links) {
+                Map<String, Object> type = (Map<String, Object>) link.getOrDefault("type", Map.of());
+                Map<String, Object> outwardIssue = (Map<String, Object>) link.get("outwardIssue");
+                Map<String, Object> inwardIssue = (Map<String, Object>) link.get("inwardIssue");
+                boolean outward = outwardIssue != null;
+                Map<String, Object> linkedIssue = outward ? outwardIssue : inwardIssue;
+                String verb = (String) type.getOrDefault(outward ? "outward" : "inward", "N/A");
+                String linkedKey = linkedIssue != null ? (String) linkedIssue.getOrDefault("key", "N/A") : "N/A";
+                Map<String, Object> linkedFields = linkedIssue != null
+                        ? (Map<String, Object>) linkedIssue.getOrDefault("fields", Map.of()) : Map.of();
+                String summary = (String) linkedFields.getOrDefault("summary", "N/A");
+                Map<String, Object> status = (Map<String, Object>) linkedFields.getOrDefault("status", Map.of());
+                String statusName = (String) status.getOrDefault("name", "N/A");
+                sb.append("  [").append(outward ? "outward" : "inward").append("] ")
+                        .append(verb).append(" ").append(linkedKey).append(": ")
+                        .append(summary).append(" (").append(statusName).append(")\n");
+            }
+            return sb.toString();
+        } catch (Exception e) {
+            log.error("Failed to get issue links for {}", issueKey, e);
             return "Error: " + e.getMessage();
         }
     }
@@ -169,8 +203,8 @@ public class JiraCommentTools {
             for (Map<String, Object> wl : worklogs) {
                 Map<String, Object> author = (Map<String, Object>) wl.getOrDefault("author", Map.of());
                 sb.append("  Author: ").append(author.getOrDefault("displayName", "N/A"))
-                  .append(", Time: ").append(wl.get("timeSpent"))
-                  .append(", Started: ").append(wl.get("started")).append("\n");
+                        .append(", Time: ").append(wl.get("timeSpent"))
+                        .append(", Started: ").append(wl.get("started")).append("\n");
             }
             return sb.toString();
         } catch (Exception e) {
@@ -180,9 +214,9 @@ public class JiraCommentTools {
 
     private String formatUser(Map<String, Object> user) {
         return "User: " + user.getOrDefault("displayName", "N/A") +
-               "\nEmail: " + user.getOrDefault("emailAddress", "N/A") +
-               "\nActive: " + user.getOrDefault("active", "N/A") +
-               "\nAccount ID: " + user.getOrDefault("accountId", user.getOrDefault("name", "N/A")) + "\n";
+                "\nEmail: " + user.getOrDefault("emailAddress", "N/A") +
+                "\nActive: " + user.getOrDefault("active", "N/A") +
+                "\nAccount ID: " + user.getOrDefault("accountId", user.getOrDefault("name", "N/A")) + "\n";
     }
 
     @SuppressWarnings("unchecked")

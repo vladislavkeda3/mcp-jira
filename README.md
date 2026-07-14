@@ -1,7 +1,7 @@
 # mcp-jira
 
 MCP (Model Context Protocol) server for **Jira Server / Data Center**.  
-Exposes 26 tools that let AI assistants (Claude, Cursor, etc.) read and write Jira data via JSON-RPC over STDIO.
+Exposes 27 tools that let AI assistants (Claude, Cursor, etc.) read and write Jira data via JSON-RPC over STDIO.
 
 ---
 
@@ -9,17 +9,17 @@ Exposes 26 tools that let AI assistants (Claude, Cursor, etc.) read and write Ji
 
 ### Issues
 
-| Tool                      | Description                            |
-|---------------------------|----------------------------------------|
-| `jira_get_issue`          | Get a single issue by key              |
-| `jira_search`             | Search issues with JQL                 |
-| `jira_get_project_issues` | List all issues in a project           |
-| `jira_create_issue`       | Create a new issue                     |
-| `jira_update_issue`       | Update issue fields                    |
-| `jira_delete_issue`       | Delete an issue                        |
-| `jira_get_transitions`    | Get available transitions for an issue |
-| `jira_transition_issue`   | Move issue to a new status             |
-| `jira_search_fields`      | Search for available Jira fields       |
+| Tool                      | Description                                                                                  |
+|---------------------------|------------------------------------------------------------------------------------------------|
+| `jira_get_issue`          | Get a single issue by key, including type, components, labels, versions, epic link and sprint |
+| `jira_search`             | Search issues with JQL                                                                          |
+| `jira_get_project_issues` | List all issues in a project                                                                    |
+| `jira_create_issue`       | Create a new issue, optionally with components, labels, epic link, sprint and versions         |
+| `jira_update_issue`       | Update issue fields, optionally replacing components, labels, epic link, sprint and versions   |
+| `jira_delete_issue`       | Delete an issue                                                                                 |
+| `jira_get_transitions`    | Get available transitions for an issue                                                          |
+| `jira_transition_issue`   | Move issue to a new status                                                                      |
+| `jira_search_fields`      | Search for available Jira fields                                                                |
 
 ### Projects
 
@@ -50,6 +50,7 @@ Exposes 26 tools that let AI assistants (Claude, Cursor, etc.) read and write Ji
 | `jira_add_worklog`        | Log work on an issue           |
 | `jira_get_link_types`     | Get available issue link types |
 | `jira_create_issue_link`  | Link two issues                |
+| `jira_get_issue_links`    | Get all links for an issue     |
 | `jira_get_user_profile`   | Get a user's profile           |
 | `jira_get_issue_watchers` | Get watchers of an issue       |
 
@@ -208,11 +209,11 @@ Add to your MCP settings file (format may vary by client):
 
 | Tool                          | Group               | Description                            |
 |-------------------------------|---------------------|----------------------------------------|
-| `jira_get_issue`              | Issues              | Get a single issue by key              |
+| `jira_get_issue`              | Issues              | Get a single issue by key, including type, components, labels, versions, epic link and sprint |
 | `jira_search`                 | Issues              | Search issues with JQL                 |
 | `jira_get_project_issues`     | Issues              | List all issues in a project           |
-| `jira_create_issue`           | Issues              | Create a new issue                     |
-| `jira_update_issue`           | Issues              | Update issue fields                    |
+| `jira_create_issue`           | Issues              | Create a new issue, optionally with components, labels, epic link, sprint and versions |
+| `jira_update_issue`           | Issues              | Update issue fields, optionally replacing components, labels, epic link, sprint and versions |
 | `jira_delete_issue`           | Issues              | Delete an issue                        |
 | `jira_get_transitions`        | Issues              | Get available transitions for an issue |
 | `jira_transition_issue`       | Issues              | Move issue to a new status             |
@@ -232,6 +233,7 @@ Add to your MCP settings file (format may vary by client):
 | `jira_add_worklog`            | Comments & Worklogs | Log work on an issue                   |
 | `jira_get_link_types`         | Comments & Worklogs | Get available issue link types         |
 | `jira_create_issue_link`      | Comments & Worklogs | Link two issues                        |
+| `jira_get_issue_links`        | Comments & Worklogs | Get all links for an issue              |
 | `jira_get_user_profile`       | Comments & Worklogs | Get a user's profile                   |
 | `jira_get_issue_watchers`     | Comments & Worklogs | Get watchers of an issue               |
 
