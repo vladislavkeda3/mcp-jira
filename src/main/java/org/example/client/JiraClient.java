@@ -2,12 +2,20 @@ package org.example.client;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.JsonNode;
 import org.example.config.JiraProperties;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
+import org.springframework.core.io.ByteArrayResource;
+import org.springframework.http.MediaType;
+import org.springframework.http.client.JdkClientHttpRequestFactory;
+import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.web.client.RestClient;
 
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.time.Duration;
 import java.util.List;
 import java.util.Map;
 
@@ -17,6 +25,8 @@ public class JiraClient {
     private static final Logger log = LoggerFactory.getLogger(JiraClient.class);
 
     private final RestClient restClient;
+    private final RestClient attachmentClient;
+    private final URI jiraUri;
     private final ObjectMapper objectMapper;
 
     public JiraClient(JiraProperties properties, RestClient.Builder restClientBuilder, ObjectMapper objectMapper) {
@@ -27,6 +37,66 @@ public class JiraClient {
                 .defaultHeader("Content-Type", "application/json")
                 .defaultHeader("Accept", "application/json")
                 .build();
+        this.jiraUri = URI.create(properties.getUrl());
+        var attachmentFactory = new JdkClientHttpRequestFactory(HttpClient.newBuilder()
+                .connectTimeout(Duration.ofSeconds(15))
+                .followRedirects(HttpClient.Redirect.NEVER)
+                .build());
+        attachmentFactory.setReadTimeout(Duration.ofSeconds(60));
+        this.attachmentClient = restClient.mutate().requestFactory(attachmentFactory).build();
+    }
+
+    public JsonNode uploadAttachment(String issueKey, String filename, byte[] bytes) {
+        var parts = new LinkedMultiValueMap<String, Object>();
+        parts.add("file", new ByteArrayResource(bytes) {
+            @Override
+            public String getFilename() {
+                return filename;
+            }
+        });
+        return attachmentClient.post()
+                .uri("/rest/api/2/issue/{issueKey}/attachments", issueKey)
+                .header("X-Atlassian-Token", "no-check")
+                .contentType(MediaType.MULTIPART_FORM_DATA)
+                .body(parts)
+                .retrieve()
+                .onStatus(status -> !status.is2xxSuccessful(), (request, response) -> {
+                    throw new IllegalStateException("Jira upload returned HTTP " + response.getStatusCode().value());
+                })
+                .body(JsonNode.class);
+    }
+
+    public byte[] downloadAttachmentContent(String contentUrl, int maxBytes) {
+        URI contentUri = jiraUri.resolve(contentUrl);
+        if (!jiraUri.getScheme().equalsIgnoreCase(contentUri.getScheme())
+                || !jiraUri.getHost().equalsIgnoreCase(contentUri.getHost())
+                || effectivePort(jiraUri) != effectivePort(contentUri)
+                || contentUri.getUserInfo() != null) {
+            throw new IllegalStateException("Attachment URL must use the configured Jira origin");
+        }
+        return attachmentClient.get()
+                .uri(contentUri)
+                .accept(MediaType.ALL)
+                .exchange((request, response) -> {
+                    if (!response.getStatusCode().is2xxSuccessful()) {
+                        throw new IllegalStateException("Jira download returned HTTP " + response.getStatusCode().value());
+                    }
+                    if (response.getHeaders().getContentLength() > maxBytes) {
+                        throw new IllegalArgumentException("Attachment exceeds the MCP size limit");
+                    }
+                    byte[] bytes = response.getBody().readNBytes(maxBytes + 1);
+                    if (bytes.length > maxBytes) {
+                        throw new IllegalArgumentException("Attachment exceeds the MCP size limit");
+                    }
+                    return bytes;
+                });
+    }
+
+    private static int effectivePort(URI uri) {
+        if (uri.getPort() >= 0) {
+            return uri.getPort();
+        }
+        return "https".equalsIgnoreCase(uri.getScheme()) ? 443 : 80;
     }
 
     public Map<String, Object> get(String path) {

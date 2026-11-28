@@ -1,6 +1,7 @@
 package org.example.config;
 
 import org.example.tools.JiraAgileTools;
+import org.example.tools.JiraAttachmentTools;
 import org.example.tools.JiraCommentTools;
 import org.example.tools.JiraIssueTools;
 import org.example.tools.JiraProjectTools;
@@ -17,9 +18,10 @@ public class McpToolsConfig {
             JiraIssueTools issueTools,
             JiraProjectTools projectTools,
             JiraAgileTools agileTools,
-            JiraCommentTools commentTools) {
+            JiraCommentTools commentTools,
+            JiraAttachmentTools attachmentTools) {
         return MethodToolCallbackProvider.builder()
-                .toolObjects(issueTools, projectTools, agileTools, commentTools)
+                .toolObjects(issueTools, projectTools, agileTools, commentTools, attachmentTools)
                 .build();
     }
 }

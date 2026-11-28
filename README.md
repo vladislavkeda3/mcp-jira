@@ -56,6 +56,17 @@ Exposes 27 tools that let AI assistants (Claude, Cursor, etc.) read and write Ji
 
 ---
 
+### Attachments
+
+- `jira_list_attachments(issueKey)` lists attachments and their IDs.
+- `jira_upload_attachment(issueKey, filename, contentBase64)` adds one file to an issue and returns the attachment metadata.
+- `jira_download_attachment(attachmentId)` returns the filename, MIME type, size, and `contentBase64`.
+
+Use standard Base64 without line breaks for file contents. The limit is 10 MiB
+per decoded file in either direction. Uploads also require Jira's Create
+Attachments permission and are subject to the Jira instance's attachment limit.
+The MCP client decodes downloaded bytes and saves them to its chosen location.
+
 ## Prerequisites
 
 - Java 21+ (for local run)
